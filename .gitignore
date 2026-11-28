@@ -1,0 +1,23 @@
+# dependencies and build output
+node_modules/
+coverage/
+# logs, caches, temp files
+*.log
+logs/
+cache/
+tmp/
+*.tmp
+.DS_Store
+# local data that must never be committed
+.env
+.env.*
+*.pem
+*.key
+orkardch-output/
+investigations/
+baselines.json
+config.json
+tunnelr.json
+state.json
+# archives created while packaging
+*.zip
