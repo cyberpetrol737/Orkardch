@@ -31,9 +31,9 @@ test('launching shows the banner, version, status summary and the full numbered 
   assert.equal(r.code, 0);
   assert.equal(r.stderr, '');
   assert.match(r.flat, /OPEN-SOURCE INTELLIGENCE/);
-  assert.match(r.flat, /v1\.1\.0/);
+  assert.match(r.flat, /v1\.2\.0/);
   assert.match(r.flat, /╔═+╗/);
-  for (const line of ['System: ', 'Network: ', 'Modules: Available \\(7/7\\)', 'Investigation: none yet', 'What would you like to do\\?']) assert.match(r.flat, new RegExp(line));
+  for (const line of ['System: ', 'Network: ', 'Modules: Available \\(8/8\\)', 'Investigation: none yet', 'What would you like to do\\?']) assert.match(r.flat, new RegExp(line));
   for (const item of ['[1] Image & File Forensics', '[2] Public Web Intelligence', '[3] IP & Network Intelligence', '[4] Evidence Correlator', '[5] TunnelR', '[6] Investigation Reports', '[7] Settings', '[M] Mother — Teach Me Everything', '[0] Exit']) assert.ok(r.stdout.includes(item), item);
   assert.match(r.flat, /Goodbye/);
   F.rmrf(r.home);
@@ -129,7 +129,7 @@ test('file hashing through the real program matches the system sha256sum', async
 
 test('--version, --help, unknown flags and --doctor', async () => {
   const v = await runCli(['--version']);
-  assert.equal(v.stdout.trim(), 'Orkardch 1.1.0');
+  assert.equal(v.stdout.trim(), 'Orkardch 1.2.0');
   const h = await runCli(['--help']);
   assert.match(h.flat, /--install-launcher/);
   assert.match(h.flat, /--doctor --online/);
@@ -164,7 +164,7 @@ test('a module switched off in Settings explains how to turn it on', async () =>
   fs.mkdirSync(path.join(home, '.config', 'orkardch'), { recursive: true });
   fs.writeFileSync(path.join(home, '.config', 'orkardch', 'config.json'), JSON.stringify({ modules: { forensics: false } }));
   const r2 = await runCli([], '1\n0\n', { home });
-  assert.match(r2.flat, /6\/7 available/);
+  assert.match(r2.flat, /7\/8 available/);
   assert.match(r2.flat, /Image & File Forensics is not available: turned off in Settings/);
   assert.match(r2.flat, /Turn it on in \[7\] Settings/);
   F.rmrf(home); F.rmrf(r2.home);

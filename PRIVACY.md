@@ -51,3 +51,14 @@ removed from logs, reports, and TunnelR output that Orkardch displays or saves.
 * The browser never receives API keys, sensitive values (GPS, personal metadata) or local file paths. GPS from photos and IP-address locations are never plotted.
 * Extracted page text you save is stored in the investigation file on the phone, like all other evidence.
 * The dashboard stops when you quit Orkardch. A lock file in the runtime folder (owner-only) lets a second launch share the running dashboard; stale locks left by a crash are detected and replaced.
+
+## Number Intelligence
+
+* **Public sources only.** It reads what open, legal sources show and allow it to read. It never uses private databases, leaked data, people-search or caller-ID sites, social-network pages or private accounts, and it never names an individual: a page that ties the number to a person is ignored.
+* **robots.txt is obeyed.** A page the site forbids is not fetched; only the search engine's snippet may be kept, and it is marked as such.
+* **Other people's details are masked.** The short text kept around a number has other phone numbers and e-mail addresses replaced. You can switch the text off entirely (`numbers.storeSnippets`).
+* **Keys stay on the phone.** Provider keys are stored in the settings file (owner-only), are write-only in the dashboard, and never appear in findings, reports, logs or caches. Lookups to key-based providers are never cached.
+* **Location sharing is consent-only.** Nothing is obtained from a phone number. A person must open your invitation, approve it, and allow their browser's location question; a visible banner and a Stop button stay on their screen; sharing ends by itself; they can stop at once; you can end it at once. If they decline, nothing is collected.
+* **What is stored for a shared location:** latitude, longitude, accuracy and time, **encrypted at rest** and deleted after the retention period (default 24 hours; 0 deletes at once). Orkardch stores nothing about the recipient's device, address or identity. Reports never contain coordinates.
+* **What is exposed to the internet, if you use a tunnel:** only the invitation page and its consent API, with one-time tokens, rate limiting and a strict content-security policy. The dashboard and your investigations are not reachable that way. A tunnel provider that terminates TLS can see the traffic.
+* **Invitations are not sent by Orkardch.** You send the link yourself, to a person who has agreed. The invitation form requires you to confirm that.

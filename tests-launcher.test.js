@@ -27,10 +27,10 @@ test('the launcher installs into $PREFIX/bin and works from any directory, passi
   assert.ok(text.includes(path.join(PROJECT, 'orkardch.js')));
   for (const cwd of ['/', os.tmpdir(), home]) {
     const v = spawnSync(file, ['--version'], { cwd, env: { PATH: process.env.PATH, HOME: home }, encoding: 'utf8' });
-    assert.equal(v.stdout.trim(), 'Orkardch 1.1.0', `from ${cwd}`);
+    assert.equal(v.stdout.trim(), 'Orkardch 1.2.0', `from ${cwd}`);
   }
   const named = spawnSync('orkardch', ['--version'], { cwd: '/', env: { PATH: `${path.join(prefix, 'bin')}${path.delimiter}${process.env.PATH}`, HOME: home }, encoding: 'utf8' });
-  assert.equal(named.stdout.trim(), 'Orkardch 1.1.0', 'typing "orkardch" works once the folder is on PATH');
+  assert.equal(named.stdout.trim(), 'Orkardch 1.2.0', 'typing "orkardch" works once the folder is on PATH');
   const menu = spawnSync(file, [], { cwd: '/', input: '0\n', env: { PATH: process.env.PATH, HOME: home, NO_COLOR: '1', LANG: 'C.UTF-8' }, encoding: 'utf8' });
   assert.match(menu.stdout, /OPEN-SOURCE INTELLIGENCE/);
   assert.equal(menu.status, 0);

@@ -85,3 +85,66 @@ export function renderMap(root) {
       h('button', { class: 'btn primary', text: 'Add location', on: { click: () => act(() => api('POST', '/api/location', { name: name.value, lat: lat.value, lon: lon.value, kind: kind.value, sourceUrl: src.value, sourceNote: note.value, attest: attest.checked }), 'Location added.') } }))) : null));
   if (points.length) draw();
 }
+
+/**
+ * A small independent map for a handful of points (used for consent-shared locations).
+ * points: [{lat, lon, label, accuracy}] in time order; the last one is the latest. Returns {el, update(points)}.
+ */
+export function mapWidget({ points = [], tiles = false } = {}) {
+  const w = 800;
+  const hgt = window.innerHeight > window.innerWidth * 1.1 ? 900 : 520;
+  const v = { z: 3, cx: size(3) / 2, cy: size(3) / 2, touched: false };
+  let pts = points;
+  const wrap = h('div', { class: 'svgwrap map', style: { '--ar': `${w} / ${hgt}` } });
+  const fitAll = () => {
+    if (!pts.length) return;
+    const last = pts[pts.length - 1];
+    const lats = pts.map((p) => p.lat); const lons = pts.map((p) => p.lon);
+    const box = [Math.min(...lats), Math.max(...lats), Math.min(...lons), Math.max(...lons)];
+    // Zoom so that the accuracy circle of the latest reading is about 60 px wide: that is the real uncertainty, so it must be visible.
+    const fromAcc = Math.round(Math.log2((156543.03392 * Math.cos((last.lat * Math.PI) / 180) * 60) / Math.max(last.accuracy || 30, 5)));
+    let z = Math.max(3, Math.min(18, fromAcc));
+    while (z > 1) { const [x0, y1] = project(box[0], box[2], z); const [x1, y0] = project(box[1], box[3], z); if (Math.abs(x1 - x0) < w - 160 && Math.abs(y1 - y0) < hgt - 160) break; z -= 1; }
+    const [ax, ay] = project((box[0] + box[1]) / 2, (box[2] + box[3]) / 2, z);
+    v.z = z; v.cx = ax; v.cy = ay;
+  };
+  const draw = () => {
+    const g = svg('g', {});
+    g.append(svg('rect', { x: 0, y: 0, width: w, height: hgt, fill: '#080a0c' }));
+    const px = (x) => x - v.cx + w / 2; const py = (y) => y - v.cy + hgt / 2;
+    if (tiles) {
+      const n = 2 ** v.z;
+      for (let tx = Math.floor((v.cx - w / 2) / TILE); tx <= Math.floor((v.cx + w / 2) / TILE); tx++) for (let ty = Math.floor((v.cy - hgt / 2) / TILE); ty <= Math.floor((v.cy + hgt / 2) / TILE); ty++) if (ty >= 0 && ty < n) g.append(svg('image', { href: `https://tile.openstreetmap.org/${v.z}/${((tx % n) + n) % n}/${ty}.png`, x: px(tx * TILE), y: py(ty * TILE), width: TILE, height: TILE }));
+    } else {
+      const step = v.z <= 2 ? 30 : v.z <= 4 ? 10 : v.z <= 6 ? 5 : v.z <= 8 ? 1 : v.z <= 11 ? 0.1 : v.z <= 14 ? 0.01 : 0.002;
+      const lat0 = pts.length ? pts[pts.length - 1].lat : 0; const lon0 = pts.length ? pts[pts.length - 1].lon : 0;
+      for (let i = -14; i <= 14; i++) {
+        const lat = Math.round(lat0 / step) * step + i * step; const y = py(project(lat, 0, v.z)[1]);
+        if (y > -5 && y < hgt + 5 && Math.abs(lat) < 85) g.append(svg('line', { class: 'grat', x1: 0, x2: w, y1: y, y2: y }), svg('text', { class: 'glabel', x: 5, y: y - 3 }, `${lat.toFixed(step < 1 ? 3 : 0)}°`));
+        const lon = Math.round(lon0 / step) * step + i * step; const x = px(project(0, lon, v.z)[0]);
+        if (x > -5 && x < w + 5) g.append(svg('line', { class: 'grat', x1: x, x2: x, y1: 0, y2: hgt }), svg('text', { class: 'glabel', x: x + 4, y: 13 }, `${lon.toFixed(step < 1 ? 3 : 0)}°`));
+      }
+    }
+    const xy = pts.map((p) => { const [a, b] = project(p.lat, p.lon, v.z); return [px(a), py(b)]; });
+    if (xy.length > 1) g.append(svg('polyline', { class: 'trail', points: xy.map((q) => q.join(',')).join(' ') }));
+    pts.forEach((p, i) => {
+      const [x, y] = xy[i];
+      if (x < -40 || x > w + 40 || y < -40 || y > hgt + 40) return;
+      const last = i === pts.length - 1;
+      if (last && p.accuracy) { const mpp = (156543.03392 * Math.cos((p.lat * Math.PI) / 180)) / 2 ** v.z; const r = Math.min(400, p.accuracy / mpp); if (r > 3) g.append(svg('circle', { class: 'acc', cx: x, cy: y, r })); }
+      if (last) g.append(svg('g', { class: 'pt', transform: `translate(${x} ${y})` }, svg('circle', { class: 'halo', r: 13 }), svg('circle', { r: 6 }), svg('text', { x: 11, y: 4 }, p.label || 'latest')));
+      else g.append(svg('circle', { cx: x, cy: y, r: 2.5, fill: '#2bbfd1', opacity: 0.45 }));
+    });
+    const el = svg('svg', { viewBox: `0 0 ${w} ${hgt}`, role: 'img', 'aria-label': 'Map of the shared location', preserveAspectRatio: 'xMidYMid meet' }, g);
+    const toView = (cx, cy) => { const r = el.getBoundingClientRect(); return [((cx - r.left) / r.width) * w, ((cy - r.top) / r.height) * hgt]; };
+    let drag = null;
+    el.addEventListener('pointerdown', (e) => { el.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, cx: v.cx, cy: v.cy }; });
+    el.addEventListener('pointermove', (e) => { if (!drag) return; const r = el.getBoundingClientRect(); v.touched = true; v.cx = drag.cx - ((e.clientX - drag.x) * w) / r.width; v.cy = Math.max(0, Math.min(size(v.z), drag.cy - ((e.clientY - drag.y) * w) / r.width)); draw(); });
+    el.addEventListener('pointerup', () => { drag = null; }); el.addEventListener('pointercancel', () => { drag = null; });
+    const zoom = (dz, cx, cy) => { const z = Math.max(1, Math.min(tiles ? 18 : 18, v.z + dz)); if (z === v.z) return; v.touched = true; const [vx, vy] = cx === undefined ? [w / 2, hgt / 2] : toView(cx, cy); const wx = v.cx + vx - w / 2; const wy = v.cy + vy - hgt / 2; const k = 2 ** (z - v.z); v.cx = wx * k - (vx - w / 2); v.cy = wy * k - (vy - hgt / 2); v.z = z; draw(); };
+    el.addEventListener('wheel', (e) => { e.preventDefault(); zoom(e.deltaY < 0 ? 1 : -1, e.clientX, e.clientY); }, { passive: false });
+    wrap.replaceChildren(el, h('div', { class: 'ctl' }, h('button', { class: 'btn', 'aria-label': 'Zoom in', text: '+', on: { click: () => zoom(1) } }), h('button', { class: 'btn', 'aria-label': 'Zoom out', text: '-', on: { click: () => zoom(-1) } }), h('button', { class: 'btn', 'aria-label': 'Centre on the latest location', text: 'o', on: { click: () => { v.touched = false; fitAll(); draw(); } } })), h('div', { class: 'attr', text: tiles ? '© OpenStreetMap contributors' : 'No basemap bundled: latitude/longitude grid' }));
+  };
+  fitAll(); draw();
+  return { el: wrap, update(next) { pts = next; if (!v.touched) fitAll(); draw(); } };
+}

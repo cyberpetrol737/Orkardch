@@ -21,6 +21,7 @@ const STATIC = {
   '/js/graph.js': ['dashboard-client-graph.js', JS],
   '/js/map.js': ['dashboard-client-map.js', JS],
   '/js/timeline.js': ['dashboard-client-timeline.js', JS],
+  '/js/numbers.js': ['dashboard-client-numbers.js', JS],
 };
 const MAX_BODY = 256 * 1024;
 

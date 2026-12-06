@@ -10,7 +10,7 @@ const LEVELS = {
   conflicting: 'Conflicting evidence',
   unknown: 'Unknown',
 };
-const INTERNAL_MODULES = new Set(['file-forensics', 'network-intelligence', 'web-intelligence']);
+const INTERNAL_MODULES = new Set(['file-forensics', 'network-intelligence', 'web-intelligence', 'number-intelligence']);
 const IDENTIFIER_TYPES = new Set(['email', 'phone', 'domain', 'ip', 'file_hash', 'hash', 'asn', 'username']);
 const CORP_WORDS = new Set(['inc', 'incorporated', 'llc', 'ltd', 'limited', 'corp', 'corporation', 'co', 'company', 'gmbh', 'sa', 'ag', 'plc', 'srl', 'bv', 'the']);
 

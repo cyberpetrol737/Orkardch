@@ -230,6 +230,16 @@ A phone-sized, dark, information-dense workstation in your browser, for the *sam
 
 **Not available:** two-finger pinch zoom on the graph and map (use the **+ / −** buttons or drag), and any basemap without enabling OpenStreetMap tiles.
 
+## Number Intelligence (module 9)
+
+Investigate a phone number from public, legal sources, with every finding sourced, time-stamped and rated by evidence quality, and, separately, invite a person to **share their location with their consent**. Choose **9** in the menu, or the **Numbers** tab of the dashboard.
+
+* Identification works offline: country, validity, line type, area region, original carrier, portability notes, each with its basis.
+* Public records (FTC complaints, Wikidata), optional providers with your own keys, and the open web (pages are opened only where robots.txt allows). People-search, caller-ID and social-network sites are never used, and individuals are never named.
+* **A phone number alone never reveals where anyone is.** Location comes only from a person who opens your invitation, approves it and allows their browser's location question. They can stop at any time.
+
+Full guide, setup for HTTPS links, accuracy figures, providers and limitations: **[NUMBER-INTELLIGENCE.md](NUMBER-INTELLIGENCE.md)**.
+
 ## Command-line options
 
 ```
@@ -320,6 +330,7 @@ has dependencies, `termux-setup-storage` if it lives in phone storage.
 
 ## Known limitations
 
+* **Number Intelligence:** built and tested in headless Chromium on Linux with mocked providers. It has **not** been run on Android, in Termux, with live provider answers, or through a real HTTPS tunnel. See [NUMBER-INTELLIGENCE.md](NUMBER-INTELLIGENCE.md#known-limitations).
 * **Dashboard:** built and tested in headless Chromium on Linux with mocked data. It has **not** been run on Android, in Termux, or in real Chrome. Treat the first run on your phone as the real test, and tell me what looks wrong. No pinch-zoom (use + / −). No bundled basemap.
 * **The network features were built and tested against mocks and local servers.** The build
   environment had no internet access, so live lookups were not exercised there. Run

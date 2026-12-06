@@ -65,6 +65,9 @@ function buildEntities(inv, analysis) {
         for (const l of d.links || []) pendingLinks.push({ site, host: lc(l.host), count: l.count, url: f.value });
         break;
       }
+      case 'phone_number': { const e = add('phone', f.value, f); if (e) primary.set(f.id, e.id); break; }
+      case 'phone_reference': { const num = d.number && add('phone', d.number, f); const host = lc(urlHost(f.value) || ''); const site = host ? add('website', host, f) : null; if (num && site && num.id !== site.id) edges.push({ from: num.id, to: site.id, relation: 'appears on', basis: 'observed', evidence: [{ url: f.value, description: `The page carried this number when Orkardch opened it (${d.role || 'mention'}, match: ${d.matchQuality || 'unknown'}).` }] }); break; }
+      case 'phone_listing': { const num = f.subject && add('phone', f.subject, f); const org = add('organization', f.value, f, { declared: true }); if (num && org) edges.push({ from: num.id, to: org.id, relation: 'listed for', basis: 'declared', evidence: [{ url: f.source && f.source.url, description: `${(f.source && f.source.publisher) || 'A source'} lists this number for ${f.value}.` }] }); break; }
       case 'domain': case 'subdomain': { const e = add('website', lc(f.value), f); if (e) primary.set(f.id, e.id); break; }
       case 'ip': { const e = add('ip', f.value, f); if (e) primary.set(f.id, e.id); break; }
       case 'asn': { const e = add('asn', f.value, f); if (e) primary.set(f.id, e.id); break; }

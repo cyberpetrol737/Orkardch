@@ -324,6 +324,9 @@ H['POST /api/shutdown'] = async (dash) => {
   return { json: { ok: true } };
 };
 
+// Extensions add their own routes without touching the code above.
+require('./number-intelligence-api').register(H, { ApiError, bad, activeInv, needInv, ensureInvestigation, changed, str });
+
 async function handleApi(dash, req) {
   const fn = H[`${req.method === 'HEAD' ? 'GET' : req.method} ${req.path}`];
   if (!fn) return { status: 404, json: { error: { code: 'NOT_FOUND', message: 'Unknown dashboard request.' } } };

@@ -1,11 +1,11 @@
 // Dashboard core: DOM helpers, API access, live sync with the terminal, and the tab shell.
 // No inline scripts or styles and no external loads: this page makes requests only to its own server.
 export const S = { token: null, data: null, tab: 'overview', conn: 'connecting', stale: false };
-export const TABS = [['overview', 'Overview'], ['workspace', 'Workspace'], ['sources', 'Sources'], ['evidence', 'Evidence'], ['entities', 'Entities'], ['graph', 'Graph'], ['map', 'Map'], ['timeline', 'Timeline'], ['search', 'Search'], ['reports', 'Reports'], ['settings', 'Settings']];
+export const TABS = [['overview', 'Overview'], ['workspace', 'Workspace'], ['sources', 'Sources'], ['evidence', 'Evidence'], ['entities', 'Entities'], ['graph', 'Graph'], ['map', 'Map'], ['timeline', 'Timeline'], ['search', 'Search'], ['numbers', 'Numbers'], ['reports', 'Reports'], ['settings', 'Settings']];
 const MODULES = {
   overview: ['/js/views.js', 'renderOverview'], workspace: ['/js/views.js', 'renderWorkspace'], sources: ['/js/views.js', 'renderSources'], evidence: ['/js/views.js', 'renderEvidence'],
   entities: ['/js/views.js', 'renderEntities'], reports: ['/js/views.js', 'renderReports'], settings: ['/js/views.js', 'renderSettings'],
-  search: ['/js/search.js', 'renderSearch'], graph: ['/js/graph.js', 'renderGraph'], map: ['/js/map.js', 'renderMap'], timeline: ['/js/timeline.js', 'renderTimeline'],
+  search: ['/js/search.js', 'renderSearch'], numbers: ['/js/numbers.js', 'renderNumbers'], graph: ['/js/graph.js', 'renderGraph'], map: ['/js/map.js', 'renderMap'], timeline: ['/js/timeline.js', 'renderTimeline'],
 };
 
 const append = (el, kids) => { for (const k of kids.flat(Infinity)) { if (k == null || k === false) continue; el.append(k.nodeType ? k : document.createTextNode(String(k))); } };
@@ -134,6 +134,7 @@ function startEvents() {
   es.addEventListener('hello', () => { setConn('live'); });
   es.addEventListener('change', scheduleLoad);
   es.addEventListener('search', scheduleLoad);
+  es.addEventListener('consent', () => document.dispatchEvent(new CustomEvent('orkardch-consent')));
   es.onerror = () => setConn('reconnecting');
 }
 function route() { const m = /^#\/(\w+)/.exec(location.hash); S.tab = m && MODULES[m[1]] ? m[1] : S.tab; closeSheet(); render(); }

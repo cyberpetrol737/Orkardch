@@ -11,6 +11,7 @@ const MODULES = [
   { id: 'tunnelr', key: '5', title: 'TunnelR', cfg: 'tunnelr', dir: 'tunnelr', aliases: ['tunnelr', 'tunnel'] },
   { id: 'reports', key: '6', title: 'Investigation Reports', cfg: 'reports', dir: 'reports', aliases: ['reports', 'report', 'export'] },
   { id: 'settings', key: '7', title: 'Settings', cfg: null, dir: 'settings', aliases: ['settings', 'config', 'privacy'] },
+  { id: 'numbers', key: '9', title: 'Number Intelligence', cfg: 'numbers', dir: 'number-intelligence', aliases: ['numbers', 'number', 'phone', 'phones'] },
 ];
 
 // Each tool's code lives in <dir>-index.js next to this file (the project is one flat folder).

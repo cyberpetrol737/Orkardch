@@ -48,3 +48,16 @@ orkardch
 * `.gitignore` already keeps local settings, investigations, caches, logs, `node_modules` and ZIP files
   out of the repository.
 * You never need to edit any file for it to work after upload.
+
+## Important: GitHub's web uploader accepts only 100 files at a time
+
+This project has more than 100 files. If you use the **Add file > Upload files** page, upload in batches of fewer than 100, or (better) use git from Termux, which has no such limit:
+
+```
+cd ~/Orkardch
+git add -A
+git commit -m "Orkardch update"
+git push
+```
+
+If `orkardch` ever says `Cannot find module './something'`, files are missing from that folder (usually a partial upload). Re-extract the ZIP over it: `unzip -o ~/storage/downloads/Orkardch.zip -d ~/Orkardch`.

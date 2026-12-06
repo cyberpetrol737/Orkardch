@@ -117,6 +117,7 @@ async function runInteractive(ctx) {
     return 0;
   } finally {
     process.off('SIGINT', onSigint);
+    if (ctx._numbers) { try { await ctx._numbers.server.stop(); } catch { /* shutting down anyway */ } }
     if (ctx._dashboard) { try { await ctx._dashboard.stop(); } catch { /* shutting down anyway */ } }
     prompter.close();
   }

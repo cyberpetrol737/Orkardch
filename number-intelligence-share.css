@@ -1,0 +1,22 @@
+:root{--bg:#f5f7f8;--card:#fff;--text:#14202b;--muted:#55646f;--line:#d5dde2;--ok:#1a7f37;--okbg:#e6f4ea;--bad:#b3261e;--warn:#8a5a00;--warnbg:#fff4d6;--accent:#0b6e8a}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1316;--card:#151c20;--text:#e5ecf0;--muted:#98a7b1;--line:#2a343b;--ok:#4fae7b;--okbg:#10241a;--bad:#e8786f;--warn:#e0b050;--warnbg:#2a2210;--accent:#4fc3d8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px}
+main{max-width:520px;margin:0 auto}
+h1{font-size:1.35rem;margin:.2rem 0 .8rem}
+h2{font-size:1rem;margin:1.1rem 0 .3rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+p{margin:.4rem 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+.box.warn{background:var(--warnbg);border-color:var(--warn);color:var(--warn)}
+.who{font-weight:600}
+.why{white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px solid var(--accent);padding-left:10px;margin:.5rem 0}
+ul{margin:.3rem 0 .3rem 1.1rem;padding:0}
+button{font:inherit;font-weight:600;width:100%;padding:14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);margin:8px 0;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.stop{background:var(--bad);border-color:var(--bad);color:#fff;font-size:1.1rem;padding:18px}
+button[disabled]{opacity:.5;cursor:default}
+.live{background:var(--okbg);border:2px solid var(--ok);color:var(--text);border-radius:10px;padding:14px 16px;margin:12px 0}
+.live b.tag{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:2px 12px;letter-spacing:.06em;font-size:.85rem}
+.live .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ok);margin-right:8px;vertical-align:middle}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:.6rem 0 0;font-size:.95rem}.kv dt{color:var(--muted)}.kv dd{margin:0}
+.small{font-size:.88rem;color:var(--muted)}

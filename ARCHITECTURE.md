@@ -108,3 +108,7 @@ terminal (cli-*, web-intelligence-index)           browser (dashboard-client-*.j
 * **`dashboard-server.js`**: loopback only, dynamic port, private key (timing-safe compare), `Host` allow-list, strict CSP, static-file whitelist (no path traversal), 256 KB JSON bodies, a lock file for one-dashboard-per-data-folder, clean shutdown on exit.
 * **Client** is plain ES modules plus one stylesheet: no framework, no CDN, no inline script or style. Pan/zoom, the force layout and the Mercator map are small, local implementations.
 * Adding a tab: write `renderX(root, state)` in a client module, register it in `MODULES` and `TABS` in `dashboard-client-core.js`, and add the data it needs to `dashboard-views.js`.
+
+## Number Intelligence
+
+An independent extension (files named `number-intelligence-*`) that plugs into three existing seams without changing them: the module registry (`cli-registry.js`), the dashboard's route table (`dashboard-api.js` calls `register()`), and the dashboard's tab list (`dashboard-client-core.js`). Parsing, providers, web evidence, correlation, consent storage, the consent server and the location map are separate modules; the evidence flows into the normal investigation findings, so the correlator, graph, timeline and reports work on it unchanged. Full description and diagram: [NUMBER-INTELLIGENCE.md](NUMBER-INTELLIGENCE.md).

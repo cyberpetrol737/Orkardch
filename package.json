@@ -1,6 +1,6 @@
 {
   "name": "orkardch",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Termux-friendly OSINT command center: file forensics, public web research, network intelligence, evidence correlation, TunnelR integration and Mother, a built-in teacher. Zero runtime dependencies.",
   "private": true,
   "bin": { "orkardch": "orkardch.js" },

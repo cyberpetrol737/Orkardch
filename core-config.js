@@ -12,9 +12,9 @@ const DEFAULTS = {
   maxParallelRequests: 3,
   minRequestIntervalMs: 400,
   maxRetries: 1,
-  modules: { forensics: true, web: true, network: true, correlator: true, tunnelr: true, reports: true },
+  modules: { forensics: true, web: true, network: true, correlator: true, tunnelr: true, reports: true, numbers: true },
   providers: { wikipedia: true, gdelt: true, duckduckgo: true, brave: true },
-  apiKeys: { brave: '' },
+  apiKeys: { brave: '', veriphone: '', abstract: '', twilio: '', ftc: '' },
   color: 'auto',
   unicode: 'auto',
   reportFormat: 'md',
@@ -23,6 +23,11 @@ const DEFAULTS = {
   activeChecks: true,
   logLevel: 'info',
   dashboard: { enabled: true, autoOpen: 'ask', mapTiles: false },
+  numbers: {
+    defaultRegion: '', maxPages: 8, storeSnippets: true,
+    providers: { veriphone: true, abstract: true, twilio: true, ftc: true, wikidata: true },
+    consent: { enabled: true, port: 0, publicBaseUrl: '', defaultDurationMinutes: 60, maxDurationMinutes: 240, inviteMinutes: 30, retentionHours: 24 },
+  },
 };
 
 const bool = (label) => ({ type: 'bool', label });
@@ -56,6 +61,26 @@ const SCHEMA = {
   'dashboard.enabled': bool('Local web dashboard'),
   'dashboard.autoOpen': { type: 'enum', values: ['ask', 'on', 'off'], label: 'Open the dashboard in the browser automatically' },
   'dashboard.mapTiles': bool('Show OpenStreetMap tiles on the map (contacts tile.openstreetmap.org)'),
+  'modules.numbers': bool('Number Intelligence'),
+  'apiKeys.veriphone': { type: 'string', max: 200, label: 'Veriphone API key' },
+  'apiKeys.abstract': { type: 'string', max: 200, label: 'AbstractAPI phone validation key' },
+  'apiKeys.twilio': { type: 'string', max: 200, label: 'Twilio Lookup credentials (AccountSID:AuthToken)' },
+  'apiKeys.ftc': { type: 'string', max: 200, label: 'FTC / api.data.gov key (blank uses the public DEMO_KEY)' },
+  'numbers.defaultRegion': { type: 'string', max: 2, label: 'Default country for numbers typed without a + (two letters, e.g. BD)' },
+  'numbers.maxPages': { type: 'int', min: 1, max: 20, label: 'Most web pages to open per number' },
+  'numbers.storeSnippets': bool('Keep the short text around the number from public pages'),
+  'numbers.providers.veriphone': bool('Veriphone (needs your key)'),
+  'numbers.providers.abstract': bool('AbstractAPI (needs your key)'),
+  'numbers.providers.twilio': bool('Twilio Lookup (needs your credentials)'),
+  'numbers.providers.ftc': bool('FTC Do Not Call complaints (US numbers)'),
+  'numbers.providers.wikidata': bool('Wikidata public listings'),
+  'numbers.consent.enabled': bool('Consent-based location sharing'),
+  'numbers.consent.port': { type: 'int', min: 0, max: 65535, label: 'Consent page port (0 = choose automatically)' },
+  'numbers.consent.publicBaseUrl': { type: 'string', max: 300, label: 'Public https address of the consent page (from your tunnel)' },
+  'numbers.consent.defaultDurationMinutes': { type: 'int', min: 5, max: 1440, label: 'Default sharing time (minutes)' },
+  'numbers.consent.maxDurationMinutes': { type: 'int', min: 5, max: 1440, label: 'Longest sharing time allowed (minutes)' },
+  'numbers.consent.inviteMinutes': { type: 'int', min: 5, max: 1440, label: 'How long an invitation stays valid (minutes)' },
+  'numbers.consent.retentionHours': { type: 'int', min: 0, max: 720, label: 'Hours to keep location points after sharing ends (0 = delete at once)' },
 };
 
 function getPath(obj, key) {
